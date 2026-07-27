@@ -81,32 +81,15 @@ public sealed class TrayIconService : IDisposable
 
     private static ImageSource CreateIcon()
     {
-        const int size = 64;
-        var dv = new DrawingVisual();
-        using (var dc = dv.RenderOpen())
-        {
-            dc.DrawRoundedRectangle(
-                new SolidColorBrush(Color.FromRgb(0x1F, 0x6F, 0xEB)),
-                null,
-                new Rect(0, 0, size, size),
-                12, 12);
-
-            var text = new FormattedText(
-                "AI",
-                System.Globalization.CultureInfo.InvariantCulture,
-                FlowDirection.LeftToRight,
-                new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal),
-                28,
-                Brushes.White,
-                VisualTreeHelper.GetDpi(dv).PixelsPerDip);
-
-            dc.DrawText(text, new Point((size - text.Width) / 2, (size - text.Height) / 2));
-        }
-
-        var bmp = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
-        bmp.Render(dv);
-        bmp.Freeze();
-        return bmp;
+        var uri = new Uri("pack://application:,,,/Assets/app-icon.png", UriKind.Absolute);
+        var image = new BitmapImage();
+        image.BeginInit();
+        image.UriSource = uri;
+        image.DecodePixelWidth = 64;
+        image.CacheOption = BitmapCacheOption.OnLoad;
+        image.EndInit();
+        image.Freeze();
+        return image;
     }
 
     public void Dispose()

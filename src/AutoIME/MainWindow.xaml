@@ -10,7 +10,8 @@
         Height="640" Width="980"
         MinHeight="520" MinWidth="820"
         WindowStartupLocation="CenterScreen"
-        Background="#F5F6F8">
+        Background="#F5F6F8"
+        Icon="pack://application:,,,/Assets/app-icon.png">
   <Window.Resources>
     <Style TargetType="Button">
       <Setter Property="Padding" Value="12,6"/>
