@@ -1,160 +1,417 @@
-﻿<Window x:Class="AutoIME.MainWindow"
+﻿<ui:FluentWindow x:Class="AutoIME.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:vm="clr-namespace:AutoIME.ViewModels"
-        xmlns:models="clr-namespace:AutoIME.Models"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         mc:Ignorable="d"
         Title="AutoIME Settings"
-        Height="640" Width="980"
-        MinHeight="520" MinWidth="820"
+        Height="700" Width="1040"
+        MinHeight="560" MinWidth="880"
         WindowStartupLocation="CenterScreen"
-        Background="#F5F6F8"
+        ExtendsContentIntoTitleBar="True"
+        WindowBackdropType="Mica"
+        WindowCornerPreference="Round"
         Icon="pack://application:,,,/Assets/app-icon.png">
-  <Window.Resources>
-    <Style TargetType="Button">
-      <Setter Property="Padding" Value="12,6"/>
-      <Setter Property="Margin" Value="0,0,8,0"/>
-      <Setter Property="Background" Value="#FFFFFF"/>
-      <Setter Property="BorderBrush" Value="#D0D5DD"/>
-      <Setter Property="BorderThickness" Value="1"/>
-    </Style>
-    <Style TargetType="TextBox">
-      <Setter Property="Padding" Value="6,4"/>
-      <Setter Property="Margin" Value="0,0,0,6"/>
-    </Style>
-    <Style TargetType="ComboBox">
-      <Setter Property="Padding" Value="4,2"/>
-      <Setter Property="Margin" Value="0,0,8,0"/>
-    </Style>
-    <Style x:Key="SectionTitle" TargetType="TextBlock">
-      <Setter Property="FontSize" Value="14"/>
+
+  <ui:FluentWindow.Resources>
+    <Style x:Key="RuleColumnHeader" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="12"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="Margin" Value="0,0,0,8"/>
-      <Setter Property="Foreground" Value="#1F2937"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
-  </Window.Resources>
+  </ui:FluentWindow.Resources>
 
-  <DockPanel Margin="16">
-    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-      <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-        <Button Content="Save" Command="{Binding SaveCommand}" FontWeight="SemiBold"
-                Background="#1F6FEB" Foreground="White" BorderBrush="#1F6FEB"/>
-        <Button Content="Refresh IMEs" Command="{Binding RefreshImesCommand}"/>
-      </StackPanel>
-      <StackPanel>
-        <TextBlock Text="AutoIME" FontSize="22" FontWeight="Bold" Foreground="#111827"/>
-        <TextBlock Text="{Binding StatusText}" Foreground="#6B7280" Margin="0,2,0,0"/>
-      </StackPanel>
-    </DockPanel>
+  <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*" MinHeight="200"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
 
-    <Border DockPanel.Dock="Bottom" Padding="10" Background="#EEF2FF" CornerRadius="6" Margin="0,12,0,0">
-      <StackPanel>
-        <TextBlock Text="Test result" FontWeight="SemiBold" Margin="0,0,0,4"/>
-        <TextBlock Text="{Binding TestResult}" TextWrapping="Wrap" Foreground="#374151"/>
-      </StackPanel>
-    </Border>
+    <ui:TitleBar Grid.Row="0" Title="AutoIME">
+      <ui:TitleBar.Icon>
+        <ui:ImageIcon Source="pack://application:,,,/Assets/app-icon.png"/>
+      </ui:TitleBar.Icon>
+    </ui:TitleBar>
 
-    <Grid>
+    <!-- Header -->
+    <Grid Grid.Row="1" Margin="20,8,20,12">
       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="1.1*"/>
-        <ColumnDefinition Width="12"/>
-        <ColumnDefinition Width="1.4*"/>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
       </Grid.ColumnDefinitions>
 
-      <!-- Left: rules + globals -->
-      <DockPanel Grid.Column="0">
-        <Border DockPanel.Dock="Bottom" Background="White" BorderBrush="#E5E7EB" BorderThickness="1"
-                CornerRadius="8" Padding="12" Margin="0,12,0,0">
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock Text="Settings"
+                   FontSize="22"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+        <TextBlock Text="{Binding StatusText}"
+                   Margin="0,2,0,0"
+                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+      </StackPanel>
+
+      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+          <ui:SymbolIcon Symbol="Color24" FontSize="16" Margin="0,0,8,0"
+                         Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+          <ListBox ItemsSource="{Binding AccentOptions}"
+                   SelectedItem="{Binding SelectedAccent, Mode=TwoWay}"
+                   BorderThickness="0"
+                   Background="Transparent"
+                   Padding="0"
+                   Focusable="True"
+                   KeyboardNavigation.TabNavigation="None"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                   ScrollViewer.VerticalScrollBarVisibility="Disabled">
+            <ListBox.Style>
+              <Style TargetType="ListBox">
+                <Setter Property="Template">
+                  <Setter.Value>
+                    <ControlTemplate TargetType="ListBox">
+                      <ItemsPresenter/>
+                    </ControlTemplate>
+                  </Setter.Value>
+                </Setter>
+              </Style>
+            </ListBox.Style>
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal"/>
+              </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemContainerStyle>
+              <Style TargetType="ListBoxItem">
+                <Setter Property="Padding" Value="0"/>
+                <Setter Property="Margin" Value="3,0"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="ToolTip" Value="{Binding Name}"/>
+                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                <Setter Property="OverridesDefaultStyle" Value="True"/>
+                <EventSetter Event="MouseLeftButtonUp" Handler="AccentSwatch_OnMouseLeftButtonUp"/>
+                <Setter Property="Template">
+                  <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                      <Grid Width="22" Height="22" Background="Transparent">
+                        <Ellipse x:Name="Ring"
+                                 Stroke="{DynamicResource SystemAccentColorPrimaryBrush}"
+                                 StrokeThickness="0"
+                                 Margin="-3"
+                                 IsHitTestVisible="False"/>
+                        <Ellipse Fill="{Binding PreviewBrush}"
+                                 Stroke="#66000000"
+                                 StrokeThickness="1"
+                                 Margin="1"
+                                 IsHitTestVisible="False"/>
+                      </Grid>
+                      <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                          <Setter TargetName="Ring" Property="StrokeThickness" Value="2"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                          <Setter TargetName="Ring" Property="StrokeThickness" Value="2"/>
+                          <Setter TargetName="Ring" Property="Stroke"
+                                  Value="{DynamicResource TextFillColorSecondaryBrush}"/>
+                        </Trigger>
+                      </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                  </Setter.Value>
+                </Setter>
+              </Style>
+            </ListBox.ItemContainerStyle>
+          </ListBox>
+        </StackPanel>
+
+        <ui:Button Content="Refresh IMEs"
+                   Icon="{ui:SymbolIcon ArrowClockwise24}"
+                   Appearance="Secondary"
+                   Command="{Binding RefreshImesCommand}"
+                   Margin="0,0,8,0"/>
+        <ui:Button Content="Save"
+                   Icon="{ui:SymbolIcon Save24}"
+                   Appearance="Primary"
+                   Command="{Binding SaveCommand}"/>
+      </StackPanel>
+    </Grid>
+
+    <!-- Main content -->
+    <Grid Grid.Row="2"
+          Margin="20,0,20,12"
+          HorizontalAlignment="Stretch"
+          VerticalAlignment="Stretch">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MinWidth="320"/>
+        <ColumnDefinition Width="16"/>
+        <ColumnDefinition Width="1.25*" MinWidth="360"/>
+      </Grid.ColumnDefinitions>
+
+      <!-- Left column -->
+      <Grid Grid.Column="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*" MinHeight="160"/>
+          <RowDefinition Height="16"/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ui:Card Grid.Row="0"
+                 Padding="16"
+                 HorizontalAlignment="Stretch"
+                 VerticalAlignment="Stretch">
+          <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+              <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                <ui:Button Icon="{ui:SymbolIcon ArrowUp24}"
+                           Appearance="Secondary"
+                           ToolTip="Move up"
+                           Command="{Binding MoveUpCommand}"
+                           Width="36" Height="32"
+                           Padding="0" Margin="0,0,4,0"/>
+                <ui:Button Icon="{ui:SymbolIcon ArrowDown24}"
+                           Appearance="Secondary"
+                           ToolTip="Move down"
+                           Command="{Binding MoveDownCommand}"
+                           Width="36" Height="32"
+                           Padding="0" Margin="0,0,8,0"/>
+                <ui:Button Content="Add"
+                           Icon="{ui:SymbolIcon Add24}"
+                           Appearance="Secondary"
+                           Command="{Binding AddRuleCommand}"
+                           Margin="0,0,4,0"/>
+                <ui:Button Content="Delete"
+                           Appearance="Secondary"
+                           Foreground="#C42B1C"
+                           Command="{Binding DeleteRuleCommand}">
+                  <ui:Button.Icon>
+                    <ui:SymbolIcon Symbol="Delete24" Foreground="#C42B1C"/>
+                  </ui:Button.Icon>
+                </ui:Button>
+              </StackPanel>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Rules"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                <TextBlock Text="Top items have higher priority"
+                           FontSize="12"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+              </StackPanel>
+            </DockPanel>
+
+            <DockPanel>
+              <Border DockPanel.Dock="Top"
+                      Background="{DynamicResource ControlFillColorSecondaryBrush}"
+                      CornerRadius="6"
+                      Padding="10,8"
+                      Margin="0,0,0,6">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="40"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="1.35*"/>
+                    <ColumnDefinition Width="44"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="On" Style="{StaticResource RuleColumnHeader}"/>
+                  <TextBlock Grid.Column="1" Text="Name" Style="{StaticResource RuleColumnHeader}"/>
+                  <TextBlock Grid.Column="2" Text="IME" Style="{StaticResource RuleColumnHeader}"/>
+                  <TextBlock Grid.Column="3" Text="Pri" Style="{StaticResource RuleColumnHeader}"
+                             HorizontalAlignment="Right"/>
+                </Grid>
+              </Border>
+
+              <ListBox ItemsSource="{Binding Rules}"
+                       SelectedItem="{Binding SelectedRule}"
+                       BorderThickness="0"
+                       Background="Transparent"
+                       ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                       ScrollViewer.VerticalScrollBarVisibility="Auto">
+                <ListBox.ItemContainerStyle>
+                  <Style TargetType="ListBoxItem">
+                    <Setter Property="Padding" Value="0"/>
+                    <Setter Property="Margin" Value="0,0,0,2"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    <Setter Property="Template">
+                      <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                          <Border x:Name="Row"
+                                  Background="Transparent"
+                                  CornerRadius="6"
+                                  Padding="10,8"
+                                  SnapsToDevicePixels="True">
+                            <ContentPresenter/>
+                          </Border>
+                          <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                              <Setter TargetName="Row" Property="Background"
+                                      Value="{DynamicResource SubtleFillColorSecondaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                              <Setter TargetName="Row" Property="Background"
+                                      Value="{DynamicResource SubtleFillColorTertiaryBrush}"/>
+                            </Trigger>
+                          </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                      </Setter.Value>
+                    </Setter>
+                  </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="40"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="1.35*"/>
+                        <ColumnDefinition Width="44"/>
+                      </Grid.ColumnDefinitions>
+                      <CheckBox IsChecked="{Binding Enabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                VerticalAlignment="Center"/>
+                      <TextBlock Grid.Column="1"
+                                 Text="{Binding Name}"
+                                 VerticalAlignment="Center"
+                                 TextTrimming="CharacterEllipsis"
+                                 Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                      <TextBlock Grid.Column="2"
+                                 Text="{Binding Ime.DisplayName}"
+                                 VerticalAlignment="Center"
+                                 TextTrimming="CharacterEllipsis"
+                                 Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                      <TextBlock Grid.Column="3"
+                                 Text="{Binding Priority}"
+                                 VerticalAlignment="Center"
+                                 HorizontalAlignment="Right"
+                                 Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </DockPanel>
+          </DockPanel>
+        </ui:Card>
+
+        <ui:Card Grid.Row="2"
+                 Padding="16"
+                 HorizontalAlignment="Stretch">
           <StackPanel>
-            <TextBlock Text="Global" Style="{StaticResource SectionTitle}"/>
-            <CheckBox Content="Pause auto-switch" IsChecked="{Binding Paused}" Margin="0,0,0,6"/>
-            <CheckBox Content="Start with Windows" IsChecked="{Binding StartWithWindows}" Margin="0,0,0,6"/>
-            <CheckBox Content="Enable logging" IsChecked="{Binding EnableLogging}" Margin="0,0,0,8"/>
-            <TextBlock Text="When no rule matches" Margin="0,0,0,4" Foreground="#4B5563"/>
-            <ComboBox ItemsSource="{Binding FallbackModes}" SelectedItem="{Binding FallbackMode}" Margin="0,0,0,8"/>
-            <TextBlock Text="Default IME" Margin="0,0,0,4" Foreground="#4B5563"/>
+            <TextBlock Text="Global"
+                       FontSize="15"
+                       FontWeight="SemiBold"
+                       Margin="0,0,0,12"
+                       Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+
+            <ui:ToggleSwitch Content="Pause auto-switch"
+                             IsChecked="{Binding Paused}"
+                             Margin="0,0,0,10"/>
+            <ui:ToggleSwitch Content="Start with Windows"
+                             IsChecked="{Binding StartWithWindows}"
+                             Margin="0,0,0,10"/>
+            <ui:ToggleSwitch Content="Enable logging"
+                             IsChecked="{Binding EnableLogging}"
+                             Margin="0,0,0,14"/>
+
+            <TextBlock Text="When no rule matches"
+                       Margin="0,0,0,6"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+            <ComboBox ItemsSource="{Binding FallbackModes}"
+                      SelectedItem="{Binding FallbackMode}"
+                      Margin="0,0,0,12"/>
+
+            <TextBlock Text="Default IME"
+                       Margin="0,0,0,6"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
             <ComboBox ItemsSource="{Binding InstalledImes}"
                       SelectedItem="{Binding DefaultIme}"
                       DisplayMemberPath="DisplayName"
+                      Margin="0,0,0,12"
                       IsEnabled="{Binding FallbackMode, Converter={StaticResource FallbackIsDefaultConverter}}"/>
-            <Button Content="Open config / log folder" Command="{Binding OpenLogCommand}" Margin="0,10,0,0" HorizontalAlignment="Left"/>
+
+            <ui:Button Content="Open config / log folder"
+                       Icon="{ui:SymbolIcon FolderOpen24}"
+                       Appearance="Secondary"
+                       HorizontalAlignment="Left"
+                       Command="{Binding OpenLogCommand}"/>
           </StackPanel>
-        </Border>
+        </ui:Card>
+      </Grid>
 
-        <Border Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="8" Padding="12">
-          <DockPanel>
-            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-              <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                <Button Content="↑" Command="{Binding MoveUpCommand}" Width="36" Padding="0" Margin="0,0,4,0"/>
-                <Button Content="↓" Command="{Binding MoveDownCommand}" Width="36" Padding="0" Margin="0,0,4,0"/>
-                <Button Content="Add" Command="{Binding AddRuleCommand}"/>
-                <Button Content="Delete" Command="{Binding DeleteRuleCommand}" Margin="0"/>
-              </StackPanel>
-              <TextBlock Text="Rules (top = higher priority)" Style="{StaticResource SectionTitle}" Margin="0"/>
-            </DockPanel>
-
-            <ListView ItemsSource="{Binding Rules}"
-                      SelectedItem="{Binding SelectedRule}"
-                      BorderThickness="0"
-                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-              <ListView.View>
-                <GridView>
-                  <GridViewColumn Header="On" Width="36">
-                    <GridViewColumn.CellTemplate>
-                      <DataTemplate>
-                        <CheckBox IsChecked="{Binding Enabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                      </DataTemplate>
-                    </GridViewColumn.CellTemplate>
-                  </GridViewColumn>
-                  <GridViewColumn Header="Name" Width="140" DisplayMemberBinding="{Binding Name}"/>
-                  <GridViewColumn Header="IME" Width="180" DisplayMemberBinding="{Binding Ime.DisplayName}"/>
-                  <GridViewColumn Header="Pri" Width="40" DisplayMemberBinding="{Binding Priority}"/>
-                </GridView>
-              </ListView.View>
-            </ListView>
-          </DockPanel>
-        </Border>
-      </DockPanel>
-
-      <!-- Right: editor -->
-      <Border Grid.Column="2" Background="White" BorderBrush="#E5E7EB" BorderThickness="1"
-              CornerRadius="8" Padding="14">
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <!-- Right: rule editor -->
+      <ui:Card Grid.Column="2"
+               Padding="16"
+               HorizontalAlignment="Stretch"
+               VerticalAlignment="Stretch">
+        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Stretch">
           <StackPanel>
-            <TextBlock Text="Rule editor" Style="{StaticResource SectionTitle}"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+              <ui:SymbolIcon Symbol="Edit24" FontSize="18" Margin="0,0,8,0"
+                             Foreground="{DynamicResource SystemAccentColorPrimaryBrush}"/>
+              <TextBlock Text="Rule editor"
+                         FontSize="15"
+                         FontWeight="SemiBold"
+                         VerticalAlignment="Center"
+                         Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+            </StackPanel>
 
-            <TextBlock Text="Name" Foreground="#4B5563"/>
-            <TextBox Text="{Binding Editor.Name, UpdateSourceTrigger=PropertyChanged}"/>
+            <TextBlock Text="Name"
+                       Margin="0,0,0,6"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+            <TextBox Text="{Binding Editor.Name, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,0,0,12"/>
 
-            <CheckBox Content="Enabled" IsChecked="{Binding Editor.Enabled}" Margin="0,0,0,10"/>
+            <ui:ToggleSwitch Content="Enabled"
+                             IsChecked="{Binding Editor.Enabled}"
+                             Margin="0,0,0,14"/>
 
-            <TextBlock Text="Target IME" Foreground="#4B5563"/>
+            <TextBlock Text="Target IME"
+                       Margin="0,0,0,6"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
             <ComboBox ItemsSource="{Binding InstalledImes}"
                       SelectedItem="{Binding Editor.SelectedIme}"
                       DisplayMemberPath="DisplayName"
-                      Margin="0,0,0,12"/>
+                      Margin="0,0,0,18"/>
 
-            <TextBlock Text="Match conditions (AND)" Style="{StaticResource SectionTitle}"/>
+            <TextBlock Text="Match conditions"
+                       FontSize="14"
+                       FontWeight="SemiBold"
+                       Margin="0,0,0,4"
+                       Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+            <TextBlock Text="All enabled conditions must match (AND)"
+                       FontSize="12"
+                       Margin="0,0,0,12"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
 
             <ItemsControl ItemsSource="{Binding Editor.Conditions}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <Border BorderBrush="#F3F4F6" BorderThickness="0,0,0,1" Padding="0,0,0,10" Margin="0,0,0,10">
+                  <Border Background="{DynamicResource ControlFillColorSecondaryBrush}"
+                          CornerRadius="8"
+                          Padding="12"
+                          Margin="0,0,0,10">
                     <StackPanel>
-                      <CheckBox Content="{Binding Label}" IsChecked="{Binding Enabled}" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                      <CheckBox Content="{Binding Label}"
+                                IsChecked="{Binding Enabled}"
+                                FontWeight="SemiBold"
+                                Margin="0,0,0,8"/>
                       <Grid IsEnabled="{Binding Enabled}">
                         <Grid.ColumnDefinitions>
-                          <ColumnDefinition Width="120"/>
+                          <ColumnDefinition Width="130"/>
                           <ColumnDefinition Width="*"/>
                           <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <ComboBox Grid.Column="0"
-                                  ItemsSource="{Binding DataContext.MatchOperators, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  ItemsSource="{Binding DataContext.MatchOperators, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}"
                                   SelectedItem="{Binding Op}"/>
-                        <TextBox Grid.Column="1" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" Margin="8,0,8,0"/>
-                        <CheckBox Grid.Column="2" Content="Ignore case" IsChecked="{Binding IgnoreCase}" VerticalAlignment="Center"/>
+                        <TextBox Grid.Column="1"
+                                 Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                                 Margin="8,0,8,0"/>
+                        <CheckBox Grid.Column="2"
+                                  Content="Ignore case"
+                                  IsChecked="{Binding IgnoreCase}"
+                                  VerticalAlignment="Center"/>
                       </Grid>
                     </StackPanel>
                   </Border>
@@ -162,17 +419,42 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-              <Button Content="Apply to selected rule" Command="{Binding ApplyEditorCommand}"/>
-              <Button Content="Capture current window (1.5s)" Command="{Binding CaptureWindowCommand}"/>
-              <Button Content="Test match (1.5s)" Command="{Binding TestMatchCommand}" Margin="0"/>
-            </StackPanel>
+            <WrapPanel Margin="0,6,0,0">
+              <ui:Button Content="Apply to selected rule"
+                         Icon="{ui:SymbolIcon Checkmark24}"
+                         Appearance="Primary"
+                         Command="{Binding ApplyEditorCommand}"
+                         Margin="0,0,8,8"/>
+              <ui:Button Content="Capture current window (1.5s)"
+                         Icon="{ui:SymbolIcon Camera24}"
+                         Appearance="Secondary"
+                         Command="{Binding CaptureWindowCommand}"
+                         Margin="0,0,8,8"/>
+              <ui:Button Content="Test match (1.5s)"
+                         Icon="{ui:SymbolIcon Target24}"
+                         Appearance="Secondary"
+                         Command="{Binding TestMatchCommand}"
+                         Margin="0,0,0,8"/>
+            </WrapPanel>
 
-            <TextBlock Margin="0,14,0,0" TextWrapping="Wrap" Foreground="#6B7280" FontSize="12"
-                       Text="Tip: click Capture/Test, then quickly focus the target window. Conditions are AND-combined; leave unused fields unchecked."/>
+            <TextBlock Margin="0,4,0,0"
+                       TextWrapping="Wrap"
+                       FontSize="12"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                       Text="Tip: click Capture/Test, then quickly focus the target window. Leave unused conditions unchecked."/>
           </StackPanel>
         </ScrollViewer>
-      </Border>
+      </ui:Card>
     </Grid>
-  </DockPanel>
-</Window>
+
+    <!-- Footer / test result -->
+    <ui:InfoBar Grid.Row="3"
+                Margin="20,0,20,16"
+                HorizontalAlignment="Stretch"
+                Title="Test result"
+                Message="{Binding TestResult}"
+                IsOpen="True"
+                IsClosable="False"
+                Severity="Informational"/>
+  </Grid>
+</ui:FluentWindow>

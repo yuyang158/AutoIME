@@ -67,6 +67,8 @@ public sealed class ConfigStore
     private static void Normalize(AppConfig config)
     {
         config.Rules ??= [];
+        if (string.IsNullOrWhiteSpace(config.AccentColor))
+            config.AccentColor = AccentService.DefaultAccentName;
         foreach (var rule in config.Rules)
         {
             if (rule.Id == Guid.Empty)

@@ -24,6 +24,7 @@ public sealed class MainViewModel : ObservableObject
     private bool _enableLogging;
     private FallbackMode _fallbackMode = FallbackMode.DoNothing;
     private InstalledIme? _defaultIme;
+    private AccentOption _selectedAccent = AccentService.Resolve(AccentService.DefaultAccentName);
     private RuleEditorViewModel _editor;
     private bool _loading;
 
@@ -47,6 +48,7 @@ public sealed class MainViewModel : ObservableObject
 
         Rules = new ObservableCollection<SwitchRule>();
         InstalledImes = new ObservableCollection<InstalledIme>();
+        AccentOptions = AccentOption.All;
         FallbackModes = Enum.GetValues<FallbackMode>();
         MatchOperators = Enum.GetValues<MatchOperator>();
 
@@ -69,6 +71,7 @@ public sealed class MainViewModel : ObservableObject
 
     public ObservableCollection<SwitchRule> Rules { get; }
     public ObservableCollection<InstalledIme> InstalledImes { get; }
+    public AccentOption[] AccentOptions { get; }
     public FallbackMode[] FallbackModes { get; }
     public MatchOperator[] MatchOperators { get; }
 
@@ -159,6 +162,32 @@ public sealed class MainViewModel : ObservableObject
         set => SetProperty(ref _defaultIme, value);
     }
 
+    public AccentOption SelectedAccent
+    {
+        get => _selectedAccent;
+        set
+        {
+            if (value is null)
+                return;
+
+            if (!SetProperty(ref _selectedAccent, value))
+            {
+                // Re-apply when the same swatch is clicked again after theme resources drift.
+                AccentService.Apply(value.Name);
+                return;
+            }
+
+            AccentService.Apply(value.Name);
+
+            if (_loading)
+                return;
+
+            var config = _autoSwitch.Config;
+            config.AccentColor = value.Name;
+            try { _configStore.Save(config); } catch { /* ignore */ }
+        }
+    }
+
     public ICommand AddRuleCommand { get; }
     public ICommand DeleteRuleCommand { get; }
     public ICommand SaveCommand { get; }
@@ -183,6 +212,7 @@ public sealed class MainViewModel : ObservableObject
             Paused = Paused,
             StartWithWindows = StartWithWindows,
             EnableLogging = EnableLogging,
+            AccentColor = SelectedAccent.Name,
             FallbackMode = FallbackMode,
             DefaultIme = DefaultIme is null
                 ? null
@@ -233,6 +263,7 @@ public sealed class MainViewModel : ObservableObject
             Paused = config.Paused;
             StartWithWindows = config.StartWithWindows || _autostartService.IsEnabled();
             EnableLogging = config.EnableLogging;
+            SelectedAccent = AccentService.Resolve(config.AccentColor);
             FallbackMode = config.FallbackMode;
             DefaultIme = config.DefaultIme is null
                 ? null

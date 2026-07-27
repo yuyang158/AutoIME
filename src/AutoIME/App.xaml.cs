@@ -56,6 +56,7 @@ public partial class App : Application
 
         // Sync autostart flag with registry reality.
         config.StartWithWindows = autostart.IsEnabled();
+        AccentService.Apply(config.AccentColor);
 
         _autoSwitch = new AutoSwitchService(watcher, ruleEngine, imeSwitcher, logger, config);
         var viewModel = new MainViewModel(
